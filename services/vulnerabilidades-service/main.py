@@ -19,7 +19,7 @@ DB_PASS = os.environ.get("DB_PASS", "changeme")
 AUDITORIAS_URL = os.environ.get("AUDITORIAS_SERVICE_URL", "http://auditorias-service:8081")
 
 app.config["SQLALCHEMY_DATABASE_URI"] = (
-    f"postgresql://{DB_USER}:{DB_PASS}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+    f"postgresql+psycopg2://{DB_USER}:{DB_PASS}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
     f"?options=-csearch_path%3Dvulnerabilidades"
 )
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False

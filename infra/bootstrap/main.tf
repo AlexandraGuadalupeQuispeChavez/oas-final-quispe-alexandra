@@ -1,6 +1,3 @@
-# Bootstrap: crea el bucket S3 para el estado remoto de Terraform
-# Ejecutar UNA sola vez antes del resto de la infraestructura.
-
 terraform {
   required_version = ">= 1.10"
   required_providers {
@@ -23,7 +20,11 @@ provider "aws" {
 
 resource "aws_s3_bucket" "tfstate" {
   bucket        = "ethiaudit-tfstate-quispe"
-  force_destroy = false
+  force_destroy = true
+
+  tags = {
+    Name = "ethiaudit-tfstate"
+  }
 }
 
 resource "aws_s3_bucket_versioning" "tfstate" {

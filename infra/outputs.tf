@@ -1,8 +1,3 @@
-output "cloudfront_url" {
-  description = "URL del frontend (CloudFront)"
-  value       = module.frontend.cloudfront_domain
-}
-
 output "eks_cluster_name" {
   description = "Nombre del clúster EKS"
   value       = module.eks.cluster_name
@@ -17,4 +12,12 @@ output "rds_endpoint" {
 output "ecr_repositories" {
   description = "URLs de los repositorios ECR"
   value       = module.ecr.repository_urls
+}
+
+# Frontend S3 se gestiona fuera de Terraform (AWS Academy bloquea
+# s3:GetBucketObjectLockConfiguration vía SCP, impidiendo cualquier
+# operación del provider v5 sobre buckets S3).
+output "frontend_bucket" {
+  description = "Bucket S3 del frontend (gestionado manualmente)"
+  value       = "ethiaudit-frontend-quispe"
 }

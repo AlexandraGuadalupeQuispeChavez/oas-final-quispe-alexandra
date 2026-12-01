@@ -9,11 +9,11 @@ terraform {
   }
 
   backend "s3" {
-    bucket       = "ethiaudit-tfstate-quispe"
-    key          = "ethiaudit/terraform.tfstate"
-    region       = "us-east-1"
-    encrypt      = true
-    use_lockfile = true
+    bucket  = "ethiaudit-tfstate-quispe"
+    key     = "ethiaudit/terraform.tfstate"
+    region  = "us-east-1"
+    encrypt = true
+    # use_lockfile no soportado en AWS Academy (SCP bloquea DynamoDB y object lock)
   }
 }
 
@@ -43,13 +43,14 @@ module "ecr" {
 }
 
 module "rds" {
-  source            = "./modules/rds"
-  project           = var.project
-  vpc_id            = module.vpc.vpc_id
+  source             = "./modules/rds"
+  project            = var.project
+  vpc_id             = module.vpc.vpc_id
   private_subnet_ids = module.vpc.private_subnet_ids
-  eks_node_sg_id    = module.eks.node_security_group_id
-  db_name           = var.db_name
-  db_username       = var.db_username
+  eks_node_sg_id     = module.eks.node_security_group_id
+  db_name            = var.db_name
+  db_username        = var.db_username
+  db_password        = var.db_password
 }
 
 module "secrets" {
@@ -71,11 +72,6 @@ module "eks" {
   node_desired       = var.node_desired
   node_min           = var.node_min
   node_max           = var.node_max
-}
-
-module "frontend" {
-  source  = "./modules/frontend"
-  project = var.project
 }
 
 module "monitoring" {

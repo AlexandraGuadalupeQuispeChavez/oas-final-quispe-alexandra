@@ -25,7 +25,7 @@ SNS_TOPIC_ARN = os.environ.get("SNS_TOPIC_ARN", "")
 AWS_REGION = os.environ.get("AWS_REGION", "us-east-1")
 
 app.config["SQLALCHEMY_DATABASE_URI"] = (
-    f"postgresql://{DB_USER}:{DB_PASS}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+    f"postgresql+psycopg2://{DB_USER}:{DB_PASS}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
     f"?options=-csearch_path%3Dremediaciones"
 )
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False

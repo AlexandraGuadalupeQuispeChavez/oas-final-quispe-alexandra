@@ -9,10 +9,6 @@ env:
   ECR_REGISTRY: ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com
   CLUSTER_NAME: ethiaudit-cluster
 
-permissions:
-  id-token: write   # necesario para OIDC
-  contents: read
-
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
@@ -30,19 +26,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # ── Autenticación OIDC (sin llaves de acceso) ──────────────────────────
-      - name: Configure AWS credentials (OIDC)
+      - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
           aws-region: ${{ env.AWS_REGION }}
 
-      # ── Login en ECR ───────────────────────────────────────────────────────
       - name: Login to Amazon ECR
         id: ecr-login
         uses: aws-actions/amazon-ecr-login@v2
 
-      # ── Build & Push ───────────────────────────────────────────────────────
       - name: Build and push ${{ matrix.service.name }}
         env:
           IMAGE_TAG: v${{ github.run_number }}
@@ -56,7 +51,6 @@ jobs:
           docker push $REPO:latest
           echo "IMAGE=$REPO:$IMAGE_TAG" >> $GITHUB_ENV
 
-      # ── Actualizar Deployment en EKS ──────────────────────────────────────
       - name: Update kubeconfig
         run: |
           aws eks update-kubeconfig \

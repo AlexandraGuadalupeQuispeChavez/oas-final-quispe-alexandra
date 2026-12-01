@@ -11,7 +11,12 @@ resource "aws_sns_topic_subscription" "email" {
 }
 
 # ── Alarma 1: Errores 5XX en el ALB ──────────────────────────────────────────
+# Solo se crea cuando el ALB ya existe (alb_arn no vacío).
+# El ALB lo genera el AWS Load Balancer Controller después del despliegue k8s,
+# por lo que en el primer apply esta alarma se omite.
 resource "aws_cloudwatch_metric_alarm" "alb_5xx" {
+  count = var.alb_arn != "" ? 1 : 0
+
   alarm_name          = "${var.project}-alb-5xx-errors"
   comparison_operator = "GreaterThanThreshold"
   evaluation_periods  = 2

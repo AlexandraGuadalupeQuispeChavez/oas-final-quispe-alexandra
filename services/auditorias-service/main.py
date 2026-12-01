@@ -16,7 +16,7 @@ DB_USER = os.environ.get("DB_USER", "svc_auditorias")
 DB_PASS = os.environ.get("DB_PASS", "changeme")
 
 app.config["SQLALCHEMY_DATABASE_URI"] = (
-    f"postgresql://{DB_USER}:{DB_PASS}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+    f"postgresql+psycopg2://{DB_USER}:{DB_PASS}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
     f"?options=-csearch_path%3Dauditorias"
 )
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
