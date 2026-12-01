@@ -5,7 +5,9 @@
 **Institución:** Instituto de Educación Superior Tecnológico Valle Grande  
 **Curso:** Arquitectura Orientada a Servicios  
 **Fecha de entrega:** Diciembre 2026  
-**Repositorio:** https://github.com/AlexandraGuadalupeQuispeChavez/oas-final-quispe-alexandra
+**Repositorio:** https://github.com/AlexandraGuadalupeQuispeChavez/oas-final-quispe-alexandra  
+**Video de demostración:** https://drive.google.com/file/d/1kGZLmR9FyCOUEUDudxWEKtos8zqo6PwR/view?usp=sharing  
+**Diagrama de arquitectura:** https://mermaid.ai/d/0d3eed3f-5968-4e4a-8336-d106f5b9ed19
 
 ---
 
@@ -266,7 +268,21 @@ Durante la implementación se identificaron restricciones impuestas por las SCPs
 
 ---
 
-## 7. Conclusiones
+## 7. Enlaces del Proyecto
+
+| Recurso | URL |
+|---------|-----|
+| 🎥 Video de demostración | [Ver en Google Drive](https://drive.google.com/file/d/1kGZLmR9FyCOUEUDudxWEKtos8zqo6PwR/view?usp=sharing) |
+| 📐 Diagrama de arquitectura | [Ver en Mermaid](https://mermaid.ai/d/0d3eed3f-5968-4e4a-8336-d106f5b9ed19) |
+| 💻 Repositorio GitHub | [oas-final-quispe-alexandra](https://github.com/AlexandraGuadalupeQuispeChavez/oas-final-quispe-alexandra) |
+| 🌐 API Auditorías | http://k8s-ethiaudi-ethiaudi-cf473eda7b-1434151607.us-east-1.elb.amazonaws.com/api/auditorias |
+| 🌐 API Vulnerabilidades | http://k8s-ethiaudi-ethiaudi-cf473eda7b-1434151607.us-east-1.elb.amazonaws.com/api/vulnerabilidades |
+| 🌐 API Remediaciones | http://k8s-ethiaudi-ethiaudi-cf473eda7b-1434151607.us-east-1.elb.amazonaws.com/api/remediaciones |
+| 🗂️ Frontend S3 | http://ethiaudit-frontend-quispe.s3-website-us-east-1.amazonaws.com |
+
+---
+
+## 8. Conclusiones
 
 La implementación de EthiAudit demostró de manera práctica los principios de una arquitectura orientada a servicios desplegada en la nube:
 
