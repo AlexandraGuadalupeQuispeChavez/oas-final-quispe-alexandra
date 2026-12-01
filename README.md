@@ -84,7 +84,11 @@ Verificar que no queden ALB, NAT Gateway, volúmenes EBS, snapshots de RDS ni di
 
 ## Video de demostración
 
-> 🎥 _Enlace al video (YouTube no listado): [pendiente de agregar tras el despliegue final]_
+> 🎥 [Ver video en Google Drive](https://drive.google.com/file/d/1kGZLmR9FyCOUEUDudxWEKtos8zqo6PwR/view?usp=sharing)
+
+## Diagrama de arquitectura
+
+> 📐 [Ver diagrama en Mermaid](https://mermaid.ai/d/0d3eed3f-5968-4e4a-8336-d106f5b9ed19)
 
 ---
 
