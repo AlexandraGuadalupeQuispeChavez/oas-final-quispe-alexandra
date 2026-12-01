@@ -1,0 +1,90 @@
+version: "3.9"
+
+services:
+
+  # ── Base de datos local ────────────────────────────────────────────────────
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: ethiaudit
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: localpassword
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/sql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ── auditorias-service ─────────────────────────────────────────────────────
+  auditorias-service:
+    build: ./services/auditorias-service
+    ports:
+      - "8081:8081"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: ethiaudit
+      DB_USER: svc_auditorias
+      DB_PASS: localpassword
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # ── vulnerabilidades-service ───────────────────────────────────────────────
+  vulnerabilidades-service:
+    build: ./services/vulnerabilidades-service
+    ports:
+      - "8082:8082"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: ethiaudit
+      DB_USER: svc_vulnerabilidades
+      DB_PASS: localpassword
+      AUDITORIAS_SERVICE_URL: http://auditorias-service:8081
+    depends_on:
+      postgres:
+        condition: service_healthy
+      auditorias-service:
+        condition: service_started
+
+  # ── remediacion-service ────────────────────────────────────────────────────
+  remediacion-service:
+    build: ./services/remediacion-service
+    ports:
+      - "8083:8083"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: ethiaudit
+      DB_USER: svc_remediacion
+      DB_PASS: localpassword
+      VULNERABILIDADES_SERVICE_URL: http://vulnerabilidades-service:8082
+      SNS_TOPIC_ARN: ""   # vacío en local; en AWS se inyecta desde Secrets Manager
+      AWS_REGION: us-east-1
+    depends_on:
+      postgres:
+        condition: service_healthy
+      vulnerabilidades-service:
+        condition: service_started
+
+  # ── frontend (nginx estático) ──────────────────────────────────────────────
+  frontend:
+    image: nginx:alpine
+    ports:
+      - "3000:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./frontend/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - auditorias-service
+      - vulnerabilidades-service
+      - remediacion-service
+
+volumes:
+  pgdata:

@@ -1,0 +1,72 @@
+name: Build & Deploy — EthiAudit
+
+on:
+  push:
+    branches: [main]
+
+env:
+  AWS_REGION: us-east-1
+  ECR_REGISTRY: ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com
+  CLUSTER_NAME: ethiaudit-cluster
+
+permissions:
+  id-token: write   # necesario para OIDC
+  contents: read
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service:
+          - name: auditorias-service
+            port: 8081
+          - name: vulnerabilidades-service
+            port: 8082
+          - name: remediacion-service
+            port: 8083
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # ── Autenticación OIDC (sin llaves de acceso) ──────────────────────────
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # ── Login en ECR ───────────────────────────────────────────────────────
+      - name: Login to Amazon ECR
+        id: ecr-login
+        uses: aws-actions/amazon-ecr-login@v2
+
+      # ── Build & Push ───────────────────────────────────────────────────────
+      - name: Build and push ${{ matrix.service.name }}
+        env:
+          IMAGE_TAG: v${{ github.run_number }}
+          REPO: ${{ env.ECR_REGISTRY }}/ethiaudit/${{ matrix.service.name }}
+        run: |
+          docker build \
+            -t $REPO:$IMAGE_TAG \
+            -t $REPO:latest \
+            ./services/${{ matrix.service.name }}
+          docker push $REPO:$IMAGE_TAG
+          docker push $REPO:latest
+          echo "IMAGE=$REPO:$IMAGE_TAG" >> $GITHUB_ENV
+
+      # ── Actualizar Deployment en EKS ──────────────────────────────────────
+      - name: Update kubeconfig
+        run: |
+          aws eks update-kubeconfig \
+            --region ${{ env.AWS_REGION }} \
+            --name ${{ env.CLUSTER_NAME }}
+
+      - name: Deploy ${{ matrix.service.name }} to EKS
+        run: |
+          kubectl set image deployment/${{ matrix.service.name }} \
+            ${{ matrix.service.name }}=${{ env.IMAGE }} \
+            -n ethiaudit
+          kubectl rollout status deployment/${{ matrix.service.name }} \
+            -n ethiaudit --timeout=120s

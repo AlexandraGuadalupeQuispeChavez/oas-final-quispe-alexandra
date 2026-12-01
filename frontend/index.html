@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EthiAudit — Plataforma de Hacking Ético</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; }
+    header { background: #1e293b; padding: 1rem 2rem; display: flex; align-items: center; gap: 1rem; border-bottom: 1px solid #334155; }
+    header h1 { font-size: 1.4rem; color: #38bdf8; }
+    header span { font-size: 0.85rem; color: #94a3b8; }
+    nav { display: flex; gap: 0.5rem; padding: 1rem 2rem; background: #1e293b; }
+    nav button { background: #334155; border: none; color: #e2e8f0; padding: 0.5rem 1.2rem; border-radius: 6px; cursor: pointer; font-size: 0.9rem; transition: background 0.2s; }
+    nav button:hover, nav button.active { background: #38bdf8; color: #0f172a; }
+    main { padding: 2rem; max-width: 960px; margin: 0 auto; }
+    .section { display: none; }
+    .section.active { display: block; }
+    h2 { font-size: 1.1rem; margin-bottom: 1rem; color: #7dd3fc; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 1rem; margin-bottom: 0.75rem; }
+    .card .titulo { font-weight: 600; }
+    .card .meta { font-size: 0.8rem; color: #94a3b8; margin-top: 0.3rem; }
+    .badge { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+    .badge.critica { background:#fee2e2; color:#991b1b; }
+    .badge.alta { background:#fed7aa; color:#9a3412; }
+    .badge.media { background:#fef9c3; color:#854d0e; }
+    .badge.baja { background:#dcfce7; color:#166534; }
+    .badge.pendiente { background:#e0f2fe; color:#075985; }
+    .badge.en_proceso { background:#fef9c3; color:#854d0e; }
+    .badge.corregida { background:#dcfce7; color:#166534; }
+    form { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 1.2rem; margin-bottom: 1.5rem; }
+    form label { display: block; font-size: 0.85rem; color: #94a3b8; margin-bottom: 0.25rem; margin-top: 0.75rem; }
+    form input, form textarea, form select { width: 100%; background: #0f172a; border: 1px solid #334155; color: #e2e8f0; padding: 0.5rem; border-radius: 6px; font-size: 0.9rem; }
+    form button { margin-top: 1rem; background: #38bdf8; color: #0f172a; border: none; padding: 0.6rem 1.5rem; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    #status { position: fixed; bottom: 1rem; right: 1rem; background: #22c55e; color: #fff; padding: 0.6rem 1.2rem; border-radius: 8px; display: none; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>🛡 EthiAudit</h1>
+  <span>Plataforma de Hacking Ético y Gestión de Vulnerabilidades</span>
+</header>
+<nav>
+  <button class="active" onclick="show('auditorias', this)">Auditorías</button>
+  <button onclick="show('vulnerabilidades', this)">Vulnerabilidades</button>
+  <button onclick="show('remediaciones', this)">Remediaciones</button>
+</nav>
+<main>
+  <!-- AUDITORÍAS -->
+  <div id="auditorias" class="section active">
+    <h2>Nueva auditoría</h2>
+    <form id="form-auditoria">
+      <label>Nombre *</label><input type="text" id="a-nombre" required />
+      <label>Alcance</label><textarea id="a-alcance" rows="2"></textarea>
+      <button type="submit">Crear auditoría</button>
+    </form>
+    <h2>Auditorías registradas</h2>
+    <div id="list-auditorias"></div>
+  </div>
+
+  <!-- VULNERABILIDADES -->
+  <div id="vulnerabilidades" class="section">
+    <h2>Registrar vulnerabilidad</h2>
+    <form id="form-vuln">
+      <label>ID Auditoría *</label><input type="number" id="v-auditoria" required />
+      <label>Título *</label><input type="text" id="v-titulo" required />
+      <label>Severidad</label>
+      <select id="v-severidad">
+        <option value="critica">Crítica</option>
+        <option value="alta">Alta</option>
+        <option value="media" selected>Media</option>
+        <option value="baja">Baja</option>
+      </select>
+      <label>Descripción</label><textarea id="v-desc" rows="2"></textarea>
+      <label>CVE (opcional)</label><input type="text" id="v-cve" placeholder="CVE-YYYY-XXXXX" />
+      <button type="submit">Registrar vulnerabilidad</button>
+    </form>
+    <h2>Vulnerabilidades registradas</h2>
+    <div id="list-vulns"></div>
+  </div>
+
+  <!-- REMEDIACIONES -->
+  <div id="remediaciones" class="section">
+    <h2>Crear remediación</h2>
+    <form id="form-rem">
+      <label>ID Vulnerabilidad *</label><input type="number" id="r-vuln" required />
+      <label>Estado</label>
+      <select id="r-estado">
+        <option value="pendiente">Pendiente</option>
+        <option value="en_proceso">En proceso</option>
+        <option value="corregida">Corregida</option>
+      </select>
+      <label>Comentario</label><textarea id="r-comentario" rows="2"></textarea>
+      <button type="submit">Crear remediación</button>
+    </form>
+    <h2>Remediaciones</h2>
+    <div id="list-rems"></div>
+  </div>
+</main>
+<div id="status"></div>
+
+<script>
+  const API = window.location.origin;
+
+  function show(section, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(section).classList.add('active');
+    btn.classList.add('active');
+    if (section === 'auditorias') loadAuditorias();
+    if (section === 'vulnerabilidades') loadVulns();
+    if (section === 'remediaciones') loadRems();
+  }
+
+  function toast(msg) {
+    const el = document.getElementById('status');
+    el.textContent = msg; el.style.display = 'block';
+    setTimeout(() => el.style.display = 'none', 2500);
+  }
+
+  async function loadAuditorias() {
+    const r = await fetch(`${API}/api/auditorias`);
+    const data = await r.json();
+    document.getElementById('list-auditorias').innerHTML = data.map(a => `
+      <div class="card">
+        <div class="titulo">${a.nombre}</div>
+        <div class="meta">ID: ${a.id} · Estado: ${a.estado} · Inicio: ${a.fecha_inicio || '—'}</div>
+        <div class="meta">${a.alcance || ''}</div>
+      </div>`).join('');
+  }
+
+  async function loadVulns() {
+    const r = await fetch(`${API}/api/vulnerabilidades`);
+    const data = await r.json();
+    document.getElementById('list-vulns').innerHTML = data.map(v => `
+      <div class="card">
+        <div class="titulo">${v.titulo} <span class="badge ${v.severidad}">${v.severidad}</span></div>
+        <div class="meta">ID: ${v.id} · Auditoría: ${v.auditoria_id} · CVE: ${v.cve || '—'}</div>
+        <div class="meta">${v.descripcion || ''}</div>
+      </div>`).join('');
+  }
+
+  async function loadRems() {
+    const r = await fetch(`${API}/api/remediaciones`);
+    const data = await r.json();
+    document.getElementById('list-rems').innerHTML = data.map(r => `
+      <div class="card">
+        <div class="titulo">Remediación #${r.id} <span class="badge ${r.estado}">${r.estado}</span></div>
+        <div class="meta">Vulnerabilidad: ${r.vulnerabilidad_id} · ${r.fecha_actualizacion}</div>
+        <div class="meta">${r.comentario || ''}</div>
+      </div>`).join('');
+  }
+
+  document.getElementById('form-auditoria').addEventListener('submit', async e => {
+    e.preventDefault();
+    await fetch(`${API}/api/auditorias`, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ nombre: document.getElementById('a-nombre').value, alcance: document.getElementById('a-alcance').value })
+    });
+    toast('Auditoría creada ✓'); loadAuditorias(); e.target.reset();
+  });
+
+  document.getElementById('form-vuln').addEventListener('submit', async e => {
+    e.preventDefault();
+    await fetch(`${API}/api/vulnerabilidades`, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        auditoria_id: +document.getElementById('v-auditoria').value,
+        titulo: document.getElementById('v-titulo').value,
+        severidad: document.getElementById('v-severidad').value,
+        descripcion: document.getElementById('v-desc').value,
+        cve: document.getElementById('v-cve').value,
+      })
+    });
+    toast('Vulnerabilidad registrada ✓'); loadVulns(); e.target.reset();
+  });
+
+  document.getElementById('form-rem').addEventListener('submit', async e => {
+    e.preventDefault();
+    await fetch(`${API}/api/remediaciones`, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        vulnerabilidad_id: +document.getElementById('r-vuln').value,
+        estado: document.getElementById('r-estado').value,
+        comentario: document.getElementById('r-comentario').value,
+      })
+    });
+    toast('Remediación creada ✓'); loadRems(); e.target.reset();
+  });
+
+  loadAuditorias();
+</script>
+</body>
+</html>
